@@ -11,7 +11,9 @@ Contrast T(f, tau) = E[G(f, tau) - G(0, tau)]; mismatch shift E[G(0,1) - G(0,0)]
 import argparse, sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
+import os
 import numpy as np, pandas as pd, scipy.io as sio
+SFX = os.environ.get("ENVD_SFX", "")
 ROOT = Path(__file__).resolve().parents[1]; sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / "scripts"))
 from envd.paths import DATA, HL as HL_PATH  # noqa: E402
 from envd.model import PARTS, Problem, embed, heldout_gain, phi_from_state  # noqa: E402
@@ -58,7 +60,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(); ap.add_argument("--out", required=True); ap.add_argument("--npix", type=int, default=20)
     ap.add_argument("--obs", default=DATA + "/obs.npz"); ap.add_argument("--tprior", default=DATA + "/tprior3.npz"); ap.add_argument("--workers", type=int, default=4)
     a = ap.parse_args(); out = ROOT / a.out; out.mkdir(parents=True, exist_ok=True)
-    D = np.load(a.obs, allow_pickle=True); TP = np.load(a.tprior, allow_pickle=True)["Tsamp"]; px = pd.read_csv(ROOT / "outputs/e12/pixels.csv")
+    D = np.load(a.obs, allow_pickle=True); TP = np.load(a.tprior, allow_pickle=True)["Tsamp"]; px = pd.read_csv(ROOT / f"outputs/e12{SFX}/pixels.csv")
     m = sio.loadmat(HL); hw = m["wvln"].ravel().astype(float); hw = hw / 1000.0 if hw.max() > 100 else hw
     allrows = []
     for p in ("15e015ti", "11e001ci"):

@@ -70,6 +70,8 @@ NIMS 큐브는 NASA PDS Imaging Node에서 받는다. 계산 시간은 10스레�
 | 그림 `fig_derivs` (3장, 분광 미분 방향) | `fig_derivs.py` | `outputs/fisher_review5/pixels.csv` |
 | 2.4절 결정도 균등 사전 재적합 | `refit_h0_cunif.py`, `summ_cu.py` | `outputs/e12*_cu/` |
 | 투고 전 점검(전 화소 평가, 입경 제약 분리 등) | `run_fisher_review5.py` | `outputs/fisher_review5_cu/` |
+| 염 분율 정밀도 하한 | `run_fisher_crb.py` | `outputs/fisher_crb_cu/` |
+| 프로파일 가능도, 그림 `fig_profile` | `run_profile.py`, `fig_profile.py` | `outputs/profile_cu/` |
 | 표 `tab:fisher`, 4.1절 | `run_fisher_all.py` | `outputs/fisher_all/obs_summary.csv`, `salt_shares.csv` |
 | 그림 `fig:fisher_shares`, `fig:fisher_eigen` (4.1–4.2절) | `fig_fisher.py` | `outputs/fisher_all/` |
 | 4.3절 사전 포함 회복 | `run_fisher_prior.py` | `outputs/fisher_prior/` |
