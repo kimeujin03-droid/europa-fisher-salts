@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+data/*
+!data/README.md
+*.aux
+*.log
+*.out
+*.pdf
+!figures/*.pdf
+ckpt*/

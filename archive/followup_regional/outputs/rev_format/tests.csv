@@ -1,0 +1,13 @@
+test,r,p
+m0 tube vs image (Mann-Whitney),,0.3015
+S_obs tube vs image (Mann-Whitney),,0.0270
+mean_adj_corr tube vs image (Mann-Whitney),,0.0025
+scat_over_sigma tube vs image (Mann-Whitney),,0.0025
+remain_prior tube vs image (Mann-Whitney),,0.5735
+S_obs ~ ch|tube,-0.5052,0.0412
+S_obs ~ tube|ch,-0.3225,0.2104
+"S_obs ~ ch|tube,hemi",-0.5596,0.0255
+S_obs ~ adjcorr|ch,0.1232,0.6354
+S_obs ~ ch|adjcorr,-0.6068,0.0112
+channels ~ tube,0.4964,0.0361
+S_obs ~ ch|tube orbit-bootstrap 95%,-0.7562,-0.0621
