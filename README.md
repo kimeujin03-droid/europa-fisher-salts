@@ -32,6 +32,12 @@ export EUROPA_DATA=$PWD/data      # 기본값과 같음, 다른 위치를 쓸 �
 
 ## 재현 순서
 
+논문 수치는 결정질 분율 사전분포를 균등분포 c ~ U(0,1)로 둔 기준 모형(H0) 재적합 상태에서 계산하였다. 재적합 이후 단계는 환경변수 `ENVD_SFX=_cu`로 실행하며, 이 경우 스크립트는 `outputs/*_cu`를 읽고 쓴다. 환경변수 없이 실행하면 이전 사전분포 Beta(4,2) 상태(`outputs/e12` 등)를 쓴다. 두 상태의 비교는 `scripts/summ_cu.py`로 출력한다.
+
+```bash
+export ENVD_SFX=_cu
+```
+
 모든 명령은 저장소 최상위에서 실행한다. 4단계 이후는 `outputs/`에 이미 있는 결과를 덮어쓴다. 그림만 다시 그리려면 6단계만 실행하면 된다.
 
 | 단계 | 명령 | 출력 |
@@ -39,8 +45,10 @@ export EUROPA_DATA=$PWD/data      # 기본값과 같음, 다른 위치를 쓸 �
 | 1. 스펙트럼 추출 | `python scripts/extract.py PDS_DIR --out data/obs.npz --products 15e015ti,11e001ci` | `data/obs.npz` |
 | | `python scripts/extract.py PDS_DIR --out data/obs_rest.npz --products 14e005ci,15e001ci,15e014ci,17e005ci,11e002ci,12e005ci,17e010ci,c3e001ci,c3e004ci,e6e001ti,e6e006ci,17e008ci,17e009ti,e6e002ci,g2e002ci,12e001ci` | `data/obs_rest.npz` |
 | 2. 온도 사전분포 | `python scripts/tprior3.py data/obs.npz --out data/tprior3.npz` | `data/tprior3.npz` |
+| | `python scripts/tprior3.py data/obs_rest.npz --out data/tprior3_rest.npz` (약 40분) | `data/tprior3_rest.npz` |
 | 3. 기준 모형 MAP 상태 | `python scripts/run_e12.py --obs data/obs.npz --tprior data/tprior3.npz --out outputs/e12` | `outputs/e12` |
 | | 나머지 16관측은 `obs_rest.npz`와 그 온도 사전분포로 같은 명령을 `--per 40 --products ...`로 실행 → `outputs/e12_ext`, `outputs/e12_rest7` | |
+| 3b. 결정도 균등 사전 재적합 | `python scripts/refit_h0_cunif.py` | `outputs/e12_cu`, `e12_rest7_cu`, `e12_ext_cu` |
 | 4. 불일치 방향(실험실 잔차) | `python scripts/run_mismatch.py --out outputs/mismatch` | `outputs/mismatch/rho_*.npz` |
 | 5. Fisher 분해 | `python scripts/run_fisher.py --out outputs/fisher_h1` (`--hscale 0.5`, `2` → `fisher_h0.5`, `fisher_h2`) | 대표 두 관측 |
 | | `python scripts/run_fisher_all.py --out outputs/fisher_all` | 18관측 |
@@ -54,12 +62,14 @@ NIMS 큐브는 NASA PDS Imaging Node에서 받는다. 계산 시간은 10스레�
 
 ## 원고 대응표
 
+결과 폴더는 `ENVD_SFX=_cu` 기준 이름에 `_cu`를 붙인 폴더이다(예: `outputs/fisher_all_cu/`).
+
 | 원고 | 스크립트 | 결과 |
 |---|---|---|
 | 그림 `fig:fit_h0` (2.4절) | `fig_fit_h0.py` | `outputs/e12/phi.npz` |
 | 그림 `fig_derivs` (3장, 분광 미분 방향) | `fig_derivs.py` | `outputs/fisher_review5/pixels.csv` |
-| 2.4절 결정도 균등 사전 재적합 | `refit_h0_cunif.py` | `outputs/<exp>_cu/` |
-| 투고 전 점검(전 화소 평가, 입경 제약 분리 등) | `run_fisher_review5.py` | `outputs/fisher_review5/` |
+| 2.4절 결정도 균등 사전 재적합 | `refit_h0_cunif.py`, `summ_cu.py` | `outputs/e12*_cu/` |
+| 투고 전 점검(전 화소 평가, 입경 제약 분리 등) | `run_fisher_review5.py` | `outputs/fisher_review5_cu/` |
 | 표 `tab:fisher`, 4.1절 | `run_fisher_all.py` | `outputs/fisher_all/obs_summary.csv`, `salt_shares.csv` |
 | 그림 `fig:fisher_shares`, `fig:fisher_eigen` (4.1–4.2절) | `fig_fisher.py` | `outputs/fisher_all/` |
 | 4.3절 사전 포함 회복 | `run_fisher_prior.py` | `outputs/fisher_prior/` |

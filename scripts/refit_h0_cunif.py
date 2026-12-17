@@ -19,8 +19,8 @@ G = {}
 
 def init():
     for k, (o, t) in DATA.items():
-        if o not in G: G[o] = np.load(o, allow_pickle=True)
-        if t not in G: G[t] = np.load(t, allow_pickle=True)["Tsamp"]
+        if o not in G: G[o] = dict(np.load(o, allow_pickle=True))
+        if t not in G: G[t] = np.array(np.load(t, allow_pickle=True)["Tsamp"])
 
 
 def work(job):

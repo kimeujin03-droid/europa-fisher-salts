@@ -1,0 +1,3 @@
+n_triples,lambda_shrink,mean_adj_corr,mean_abs_offdiag,scat_over_sigma,product
+2226,0.0289,0.1523,0.1080,0.6347,15e015ti
+3010,0.0018,0.8018,0.6889,0.2126,11e001ci

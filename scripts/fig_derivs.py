@@ -6,15 +6,17 @@ the nuisance space A = [background, mismatch] (eq. ieff).
     python scripts/fig_derivs.py"""
 import sys
 from pathlib import Path
+import os
 import numpy as np, pandas as pd
+SFX = os.environ.get("ENVD_SFX", "")
 ROOT = Path(__file__).resolve().parents[1]; sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / "scripts"))
 from envd.paths import DATA  # noqa: E402
 from figstyle import plt, LC, TC, INK, MUTED, FULL, save  # noqa: E402
 from envd.model import Problem  # noqa: E402
 from run_fisher import jac, NU  # noqa: E402
 from run_fisher_all import LABS, proj_resid  # noqa: E402
-R = pd.read_csv(ROOT / "outputs/fisher_review5/pixels.csv")
-px = pd.read_csv(ROOT / "outputs/e12/pixels.csv"); D = dict(np.load(DATA + "/obs.npz", allow_pickle=True))
+R = pd.read_csv(ROOT / f"outputs/fisher_review5{SFX}/pixels.csv")
+px = pd.read_csv(ROOT / f"outputs/e12{SFX}/pixels.csv"); D = dict(np.load(DATA + "/obs.npz", allow_pickle=True))
 BGN = {1: ("T", "+5 K", 5.0, "#d95f02"), 2: ("ln D_ice", "+20 %", np.log(1.2), "#1b9e77"), 3: ("ln D_nic", "+20 %", np.log(1.2), "#7570b3"), 4: ("c", "+0.1", 0.1, "#e7298a")}
 SAL = {1: ("epsomite", "#666666"), 4: ("MgCl$_2\\cdot$6H$_2$O", None)}
 fig, ax = plt.subplots(2, 2, figsize=(FULL, 4.4), sharex=True, gridspec_kw=dict(hspace=0.12, wspace=0.22))
@@ -40,7 +42,7 @@ for r, (p, col) in enumerate((("15e015ti", LC), ("11e001ci", TC))):
     b = ax[r, 1]
     for j, (nm, c) in SAL.items():
         v = W[:, 0] * Js[:, j] * 0.01; res = proj_resid(A, v[:, None])[:, 0]; cc = c or col
-        b.plot(wl, v, color=cc, lw=0.8, alpha=0.6); b.plot(wl, res, color=cc, lw=1.8, label=f"{nm}: remaining {100 * (res @ res) / (v @ v):.1f} %")
+        b.plot(wl, v, color=cc, lw=0.8, alpha=0.6); b.plot(wl, res, color=cc, lw=1.8, label=f"{nm}: remaining {100 * (res @ res) / (v @ v):.1f} %"); print(p, nm, round(100 * (res @ res) / (v @ v), 2))
     b.axhline(0, color=INK, lw=0.5); b.set_title(f"({'bd'[r]}) {p}: 1 % salt", loc="left", color=col); b.legend(loc="lower left", fontsize=6.5)
     if r == 1: a.legend(loc="center right", bbox_to_anchor=(1, 0.38), fontsize=6.5, ncol=2)
 for a in ax[1]: a.set_xlabel("Wavelength (µm)")

@@ -12,7 +12,9 @@ top-3 eigen-subspace of I_eff^(pi) against M0 (smallest principal cosine), Q^(pi
     python scripts/run_cov_models.py --out outputs/cov_models"""
 import argparse, sys
 from pathlib import Path
+import os
 import numpy as np, pandas as pd
+SFX = os.environ.get("ENVD_SFX", "")
 ROOT = Path(__file__).resolve().parents[1]; sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / "scripts"))
 from envd.paths import DATA  # noqa: E402
 from envd.model import Problem  # noqa: E402
@@ -56,7 +58,7 @@ def metrics(Jb, Js, B, pr, V0=None, pair=None, nb=None):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); ap.add_argument("--out", required=True); ap.add_argument("--npix", type=int, default=20)
     a = ap.parse_args(); out = ROOT / a.out; out.mkdir(parents=True, exist_ok=True)
-    px = pd.read_csv(ROOT / "outputs/e12/pixels.csv"); D = dict(np.load(DATA + "/obs.npz", allow_pickle=True))
+    px = pd.read_csv(ROOT / f"outputs/e12{SFX}/pixels.csv"); D = dict(np.load(DATA + "/obs.npz", allow_pickle=True))
     TP = np.load(DATA + "/tprior3.npz", allow_pickle=True)["Tsamp"]; rows, omg = [], []
     for p, variants in (("15e015ti", ("exp1-8",)), ("11e001ci", ("exp1-4", "exp1-8", "gau2-8"))):
         d = px[px["product"] == p]; ix = np.flatnonzero(np.asarray(D["product"]) == p)

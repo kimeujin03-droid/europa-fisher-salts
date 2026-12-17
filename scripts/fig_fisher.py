@@ -7,7 +7,9 @@
     python scripts/fig_fisher.py"""
 import pickle, sys
 from pathlib import Path
+import os
 import numpy as np, pandas as pd
+SFX = os.environ.get("ENVD_SFX", "")
 ROOT = Path(__file__).resolve().parents[1]; sys.path.insert(0, str(ROOT / "scripts"))
 from figstyle import plt, save, LC, TC, INK, MUTED, GRID, FULL  # noqa: E402
 from scipy.stats import spearmanr  # noqa: E402
@@ -22,9 +24,9 @@ def col(p): return LC if HEMI[p] == "L" else TC
 
 
 def fig_shares():
-    R = pd.read_csv(O / "fisher_all/salt_shares.csv"); R = R[R.noise == "diag-t"]
+    R = pd.read_csv(O / f"fisher_all{SFX}/salt_shares.csv"); R = R[R.noise == "diag-t"]
     M = R.groupby(["product", "salt"]).share_remain.median().unstack()[SALTS] * 100
-    K = pd.read_csv(O / "fisher_all/obs_summary.csv", index_col=0)
+    K = pd.read_csv(O / f"fisher_all{SFX}/obs_summary_v2.csv", index_col=0)
     fig, ax = plt.subplots(1, 2, figsize=(FULL, 2.6), gridspec_kw=dict(width_ratios=[1.6, 1.1], wspace=0.3))
     a = ax[0]; rng = np.random.default_rng(2)
     a.axvspan(3.5, 5.5, color=GRID, alpha=0.35, lw=0)
@@ -53,11 +55,11 @@ def fig_shares():
 
 
 def fig_eigen():
-    K = pd.read_csv(O / "fisher_all/obs_info.csv"); K = K[K.noise == "diag-t"]
+    K = pd.read_csv(O / f"fisher_all{SFX}/obs_info.csv"); K = K[K.noise == "diag-t"]
     ev = [f"ev{i}" for i in range(1, 7)]
     S = K[ev].div(K[ev].sum(axis=1), axis=0) * 100; S["product"] = K["product"].values
     E = S.groupby("product")[ev].median()  # per-pixel shares, then median over pixels (same as Table A2 top-3)
-    Vv = pickle.load(open(O / "fisher_h1/eff_eigvecs.pkl", "rb"))
+    Vv = pickle.load(open(O / f"fisher_h1{SFX}/eff_eigvecs.pkl", "rb"))
     fig = plt.figure(figsize=(FULL, 2.55)); gs = fig.add_gridspec(1, 3, width_ratios=[1.1, 1, 1], wspace=0.62)
     a = fig.add_subplot(gs[0])
     for p, r in E.iterrows():
@@ -104,4 +106,6 @@ def fig_qt():
 
 
 if __name__ == "__main__":
-    fig_shares(); fig_eigen(); fig_qt(); print("ok")
+    fig_shares(); fig_eigen()
+    if not SFX: fig_qt()
+    print("ok")
